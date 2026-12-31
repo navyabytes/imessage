@@ -6,7 +6,7 @@ import { getReceiverSocketId, io } from "../lib/socket.js";
 
 export async function getUsersForSidebar(req, res) {
     try{
-        const loggedInUserId = req.user.id;
+        const loggedInUserId = req.user._id;
         const users = await User.find({_id: { $ne: loggedInUserId } }).select("-clerkId");
         res.status(200).json(users);
     }
@@ -18,7 +18,7 @@ export async function getUsersForSidebar(req, res) {
 
 export async function getConversationsForSidebar(req, res) {
     try{
-        const loggedInUserId = req.user.id;
+        const loggedInUserId = req.user._id;
         // Implementation for fetching conversations for sidebar
         
         const conversations = await Message.aggregate([
@@ -83,10 +83,10 @@ export async function getConversationsForSidebar(req, res) {
     }
 }
 
-export async function getMessage(req, res) {
+export async function getMessages(req, res) {
     try{
         const {id: userToChatId} = req.params;
-        const myId = req.user.id;
+        const myId = req.user._id;
         const messages = await Message.find({
             $or: [
                 { senderId: myId, receiverId: userToChatId },
@@ -104,8 +104,8 @@ export async function getMessage(req, res) {
 export async function sendMessage(req, res) {
     try{
         const {text} = req.body;
-        const {id: recieverId} = req.params;
-        const senderId = req.user.id;
+        const {id: receiverId} = req.params;
+        const senderId = req.user._id;
         let imageUrl;
         let videoUrl;
         if(req.file){
@@ -117,20 +117,13 @@ export async function sendMessage(req, res) {
                 videoUrl = url;
             }
             else imageUrl = url;
-            const newMessage = new Message({ senderId, receiverId: recieverId, text, image: imageUrl, video: videoUrl });
-            await newMessage.save();
-            // todo: realtime with socket.io
-            
-            const receiverSocketId = getReceiverSocketId(recieverId)
-
-            // only send the message in realtime if user is online
-            if(receiverSocketId){
-                io.to(receiverSocketId).emit("newMessage", newMessage)
-            }
-            
-            // io.emit(s"newMessage", newMessage);
-            res.status(201).json(await newMessage.save());
         }
+        if (!text?.trim() && !imageUrl && !videoUrl) return res.status(400).json({ error: "Message cannot be empty" });
+        const newMessage = new Message({ senderId, receiverId, text, image: imageUrl, video: videoUrl });
+        await newMessage.save();
+        const receiverSocketId = getReceiverSocketId(receiverId);
+        if(receiverSocketId) io.to(receiverSocketId).emit("newMessage", newMessage);
+        res.status(201).json(newMessage);
     }
     catch(error){
         console.error("Error sending message:", error);

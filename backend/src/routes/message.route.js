@@ -3,7 +3,7 @@ import express from "express";
 import {
     getUsersForSidebar,
     getConversationsForSidebar,
-    getMessage,
+    getMessages,
     sendMessage
 } from "../controllers/message.controller.js";
 
@@ -16,7 +16,7 @@ router.use(protectRoute);
 
 router.get("/users", getUsersForSidebar);
 router.get("/conversations", getConversationsForSidebar);
-router.get("/:id", getMessage);
+router.get("/:id", getMessages);
 router.post("/send/:id", upload.single("media"), sendMessage);
 
 export default router;
