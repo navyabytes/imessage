@@ -5,7 +5,7 @@ import { useAuthStore } from "../store/useAuthStore";
 
 // John Doe -> JD
 export function getInitials(name) {
-  return name
+  return (name || "Unknown User")
     .split(" ")
     .filter(Boolean)
     .map((namePart) => namePart[0])
@@ -31,11 +31,11 @@ function mapUserToConversation({ user, messages, authUser, onlineUsers }) {
   return {
     id: user._id,
     peer: {
-      name: user.fullName,
+      name: user.fullName || user.email || "Unknown User",
       subtitle: user.email,
       isOnline: onlineUsers.includes(user._id),
-      avatarUrl: user.profilePic,
-      initials: getInitials(user.fullName),
+      avatarUrl: user.profilePicture || user.profilePic,
+      initials: getInitials(user.fullName || user.email),
     },
     messages: mappedMessages,
   };

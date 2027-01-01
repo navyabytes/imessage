@@ -12,14 +12,14 @@ function mapUserForList(user, onlineUsers) {
   return {
     conversationId: user._id,
     id: user._id,
-    name: user.fullName,
-    avatarUrl: user.profilePic,
-    initials: getInitials(user.fullName),
+    name: user.fullName || user.email || "Unknown User",
+    avatarUrl: user.profilePicture || user.profilePic,
+    initials: getInitials(user.fullName || user.email),
     isOnline: onlineUsers.includes(user._id),
     peer: {
-      name: user.fullName,
-      avatarUrl: user.profilePic,
-      initials: getInitials(user.fullName),
+      name: user.fullName || user.email || "Unknown User",
+      avatarUrl: user.profilePicture || user.profilePic,
+      initials: getInitials(user.fullName || user.email),
       isOnline: onlineUsers.includes(user._id),
     },
   };
