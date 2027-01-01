@@ -34,9 +34,16 @@ export function ChatComposer() {
     if (didSendMessage) playSoundIfEnabled();
   };
 
+  const handlePendingMediaKeyDown = (event) => {
+    if (!pendingMedia || event.key !== "Enter" || event.shiftKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    handleSend();
+  };
+
   useEffect(() => {
     if (!pendingMedia) return undefined;
-    const handlePendingMediaKeyDown = (event) => {
+    const handleWindowMediaKeyDown = (event) => {
       if (event.key !== "Enter" || event.shiftKey) return;
       const target = event.target;
       if (target instanceof HTMLTextAreaElement) return;
@@ -44,8 +51,8 @@ export function ChatComposer() {
       event.preventDefault();
       handleSend();
     };
-    window.addEventListener("keydown", handlePendingMediaKeyDown);
-    return () => window.removeEventListener("keydown", handlePendingMediaKeyDown);
+    window.addEventListener("keydown", handleWindowMediaKeyDown);
+    return () => window.removeEventListener("keydown", handleWindowMediaKeyDown);
   }, [pendingMedia, handleSend]);
 
   const handleComposerTextChange = (event) => {
@@ -90,6 +97,7 @@ export function ChatComposer() {
           disabled={isSendingMedia}
           tabIndex={-1}
           aria-hidden
+          onKeyDown={handlePendingMediaKeyDown}
           onChange={handleMediaPick}
         />
         <Button
@@ -97,6 +105,7 @@ export function ChatComposer() {
           isIconOnly
           isDisabled={isSendingMedia}
           className="size-9 shrink-0 touch-manipulation self-end text-accent"
+          onKeyDown={handlePendingMediaKeyDown}
           onPress={() => mediaInputRef.current?.click()}
         >
           <ImageIcon className="size-5 sm:size-6" strokeWidth={2} />
