@@ -1,6 +1,6 @@
 import { Button, TextArea } from "@heroui/react";
-import { ImageIcon, LoaderIcon, SendHorizontalIcon } from "lucide-react";
-import { useRef } from "react";
+import { ImageIcon, LoaderIcon, SendHorizontalIcon, XIcon } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
 import useKeyboardSound from "../../hooks/useKeyboardSound";
 import { useChatStore } from "../../store/useChatStore";
 import { useSelectedConversation } from "../../hooks/useSelectedConversation";
@@ -15,12 +15,21 @@ export function ChatComposer() {
   const { activeConversationId } = useSelectedConversation();
   const { playRandomKeyStrokeSound } = useKeyboardSound();
   const mediaInputRef = useRef(null);
+  const [pendingMedia, setPendingMedia] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+
+  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
 
   const playSoundIfEnabled = () => {
     if (isSoundEnabled) playRandomKeyStrokeSound();
   };
 
   const handleSend = async () => {
+    if (pendingMedia) {
+      const didSend = await sendMediaMessage({ conversationId: activeConversationId, file: pendingMedia });
+      if (didSend) { setPendingMedia(null); setPreviewUrl(null); playSoundIfEnabled(); }
+      return;
+    }
     const didSendMessage = await sendTextMessage(activeConversationId);
     if (didSendMessage) playSoundIfEnabled();
   };
@@ -35,15 +44,9 @@ export function ChatComposer() {
     event.target.value = "";
     if (!file) return;
 
-    const shouldSend = window.confirm(`Send ${file.name}?`);
-    if (!shouldSend) return;
-
-    const didSendMessage = await sendMediaMessage({
-      conversationId: activeConversationId,
-      file,
-    });
-
-    if (didSendMessage) playSoundIfEnabled();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPendingMedia(file);
+    setPreviewUrl(URL.createObjectURL(file));
   };
 
   return (
@@ -56,6 +59,12 @@ export function ChatComposer() {
             aria-hidden
           />
           <span className="truncate">Uploading media...</span>
+        </div>
+      ) : null}
+      {pendingMedia ? (
+        <div className="relative mx-auto mb-2 flex max-w-52 items-center justify-center rounded-xl border border-border bg-surface p-2">
+          {pendingMedia.type.startsWith("image/") ? <img src={previewUrl} alt="Selected media preview" className="max-h-40 rounded-lg object-contain" /> : <span className="truncate p-4 text-sm">{pendingMedia.name}</span>}
+          <Button variant="secondary" isIconOnly className="absolute right-1 top-1 size-7" onPress={() => { setPendingMedia(null); setPreviewUrl(null); }}><XIcon className="size-4" /></Button>
         </div>
       ) : null}
       <div className="mx-auto flex w-full max-w-full items-end gap-1.5 px-0.5 sm:gap-2 sm:px-1">
@@ -94,7 +103,7 @@ export function ChatComposer() {
           className="flex-1 rounded-full"
         />
 
-        <Button variant="primary" isIconOnly isDisabled={!composerText.trim()} onPress={handleSend}>
+        <Button variant="primary" isIconOnly isDisabled={!composerText.trim() && !pendingMedia} onPress={handleSend}>
           <SendHorizontalIcon className="size-5" />
         </Button>
       </div>
