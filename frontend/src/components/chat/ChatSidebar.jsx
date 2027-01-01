@@ -8,16 +8,16 @@ import { SearchField, Tabs } from "@heroui/react";
 import { MessageSquareIcon, UsersIcon } from "lucide-react";
 import { ConversationRow } from "./ConversationRow";
 
-function mapUserForList(user, onlineUsers) {
+function mapUserForList(user, onlineUsers, contactNames) {
   return {
     conversationId: user._id,
     id: user._id,
-    name: user.fullName || user.email || "Unknown User",
+    name: contactNames[user._id] || user.fullName || user.email || "Unknown User",
     avatarUrl: user.profilePicture || user.profilePic,
     initials: getInitials(user.fullName || user.email),
     isOnline: onlineUsers.includes(user._id),
     peer: {
-      name: user.fullName || user.email || "Unknown User",
+      name: contactNames[user._id] || user.fullName || user.email || "Unknown User",
       avatarUrl: user.profilePicture || user.profilePic,
       initials: getInitials(user.fullName || user.email),
       isOnline: onlineUsers.includes(user._id),
@@ -40,13 +40,14 @@ function ChatSidebar() {
   const setActiveConversationId = useChatStore((state) => state.setActiveConversationId);
 
   const onlineUsers = useAuthStore((state) => state.onlineUsers);
+  const contactNames = useChatStore((state) => state.contactNames);
 
   const { activeConversationId, isLargeScreen } = useSelectedConversation();
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
 
-  const conversationUsers = conversations.map((user) => mapUserForList(user, onlineUsers));
-  const allUsers = users.map((user) => mapUserForList(user, onlineUsers));
+  const conversationUsers = conversations.map((user) => mapUserForList(user, onlineUsers, contactNames));
+  const allUsers = users.map((user) => mapUserForList(user, onlineUsers, contactNames));
 
   const filteredConversations = normalizedSearchQuery
     ? conversationUsers.filter((conversation) =>

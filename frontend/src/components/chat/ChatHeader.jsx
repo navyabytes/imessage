@@ -1,5 +1,5 @@
 import { Avatar, Button } from "@heroui/react";
-import { ChevronLeftIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, Volume2Icon, VolumeXIcon, XIcon, PencilIcon } from "lucide-react";
 import { AppLogo } from "../AppLogo";
 import { AvatarWithOnlineIndicator } from "./AvatarWithOnlineIndicator";
 
@@ -15,6 +15,8 @@ export function ChatHeader() {
   const isSoundEnabled = useChatStore((state) => state.isSoundEnabled);
   const setActiveConversationId = useChatStore((state) => state.setActiveConversationId);
   const setSoundEnabled = useChatStore((state) => state.setSoundEnabled);
+  const setContactName = useChatStore((state) => state.setContactName);
+  const activeConversationId = useChatStore((state) => state.activeConversationId);
 
   const { activeConversation, isLargeScreen } = useSelectedConversation();
 
@@ -69,6 +71,7 @@ export function ChatHeader() {
       )}
 
       <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-0.5 sm:gap-1">
+        {activeConversation ? <Button variant="ghost" size="sm" isIconOnly aria-label="Edit contact name" onPress={() => { const name = window.prompt("Save contact as:", activeConversation.peer.name); if (name?.trim()) setContactName(activeConversationId, name); }}><PencilIcon className="size-5" /></Button> : null}
         <div className="hidden min-[400px]:contents">
           <WallpaperPicker />
           <ThemePresetPicker />

@@ -21,6 +21,7 @@ export const useChatStore = create(
       composerText: "",
       isSoundEnabled: true,
       isSendingMedia: false,
+      contactNames: {},
 
       getUsers: async () => {
         set({ isUsersLoading: true });
@@ -119,6 +120,9 @@ export const useChatStore = create(
       setSidebarTab: (sidebarTab) => set({ sidebarTab }),
       setComposerText: (composerText) => set({ composerText }),
       setSoundEnabled: (isSoundEnabled) => set({ isSoundEnabled }),
+      setContactName: (userId, name) => set((state) => ({
+        contactNames: { ...state.contactNames, [userId]: name.trim() },
+      })),
 
       sendTextMessage: async (conversationId) => {
         const messageText = get().composerText.trim();
@@ -143,7 +147,7 @@ export const useChatStore = create(
     }),
     {
       name: "imessage-storage",
-      partialize: (state) => ({ isSoundEnabled: state.isSoundEnabled }),
+      partialize: (state) => ({ isSoundEnabled: state.isSoundEnabled, contactNames: state.contactNames }),
     },
   ),
 );

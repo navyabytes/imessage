@@ -18,7 +18,7 @@ export function getInitials(name) {
 // 1. Messages → UI messages
 // 2. User → peer
 
-function mapUserToConversation({ user, messages, authUser, onlineUsers }) {
+function mapUserToConversation({ user, messages, authUser, onlineUsers, contactNames }) {
   const mappedMessages = messages.map((message) => ({
     id: message._id,
     role: String(message.senderId) === String(authUser?._id) ? "me" : "them",
@@ -31,7 +31,7 @@ function mapUserToConversation({ user, messages, authUser, onlineUsers }) {
   return {
     id: user._id,
     peer: {
-      name: user.fullName || user.email || "Unknown User",
+      name: contactNames[user._id] || user.fullName || user.email || "Unknown User",
       subtitle: user.email,
       isOnline: onlineUsers.includes(user._id),
       avatarUrl: user.profilePicture || user.profilePic,
@@ -46,6 +46,7 @@ export function useSelectedConversation() {
   const conversations = useChatStore((state) => state.conversations);
   const users = useChatStore((state) => state.users);
   const messages = useChatStore((state) => state.messages);
+  const contactNames = useChatStore((state) => state.contactNames);
 
   const authUser = useAuthStore((state) => state.authUser);
   const onlineUsers = useAuthStore((state) => state.onlineUsers);
@@ -58,7 +59,7 @@ export function useSelectedConversation() {
     : null;
 
   const activeConversation = selectedUser
-    ? mapUserToConversation({ user: selectedUser, messages, authUser, onlineUsers })
+    ? mapUserToConversation({ user: selectedUser, messages, authUser, onlineUsers, contactNames })
     : null;
 
   return {
