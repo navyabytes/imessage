@@ -81,6 +81,25 @@ export const useChatStore = create(
         }
       },
 
+      deleteMessage: async (messageId, mode) => {
+        try {
+          const forEveryone = mode === "everyone";
+          await axiosInstance.delete(`/messages/${messageId}?forEveryone=${forEveryone}`);
+          set((state) => ({
+            messages: forEveryone
+              ? state.messages.map((message) => message._id === messageId
+                ? { ...message, text: "", image: null, video: null, deletedForEveryone: true }
+                : message)
+              : state.messages.filter((message) => message._id !== messageId),
+          }));
+          get().getConversations();
+          return true;
+        } catch (error) {
+          toast.error(error.response?.data?.error || "Failed to delete message");
+          return false;
+        }
+      },
+
       subscribeToMessages: (userId) => {
         if (!userId) return;
 
@@ -88,6 +107,7 @@ export const useChatStore = create(
         if (!socket) return;
 
         socket.off("newMessage");
+        socket.off("messageDeleted");
         socket.on("newMessage", (newMessage) => {
           // if im not the receiver don't do anything just return
           if (String(newMessage.senderId) !== String(userId)) return;
@@ -96,11 +116,22 @@ export const useChatStore = create(
 
           get().getConversations();
         });
+        socket.on("messageDeleted", ({ messageId, forEveryone }) => {
+          set((state) => ({
+            messages: forEveryone
+              ? state.messages.map((message) => message._id === messageId
+                ? { ...message, text: "", image: null, video: null, deletedForEveryone: true }
+                : message)
+              : state.messages.filter((message) => message._id !== messageId),
+          }));
+          get().getConversations();
+        });
       },
 
       unsubscribeFromMessages: () => {
         const socket = useAuthStore.getState().socket;
         socket?.off("newMessage");
+        socket?.off("messageDeleted");
       },
 
       setSelectedUser: (selectedUser) => set({ selectedUser }),

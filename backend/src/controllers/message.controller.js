@@ -88,9 +88,12 @@ export async function getMessages(req, res) {
         const {id: userToChatId} = req.params;
         const myId = req.user._id;
         const messages = await Message.find({
-            $or: [
-                { senderId: myId, receiverId: userToChatId },
-                { senderId: userToChatId, receiverId: myId }
+            $and: [
+                { $or: [
+                    { senderId: myId, receiverId: userToChatId },
+                    { senderId: userToChatId, receiverId: myId }
+                ] },
+                { deletedFor: { $nin: [myId] } },
             ]
         }).sort({ createdAt: 1 });
         res.status(200).json(messages);
@@ -98,6 +101,46 @@ export async function getMessages(req, res) {
     catch(error){
         console.error("Error fetching messages:", error.message);
         res.status(500).json({ error: "Failed to fetch messages" });
+    }
+}
+
+export async function deleteMessage(req, res) {
+    try {
+        const { id } = req.params;
+        const deleteForEveryone = req.query.forEveryone === "true";
+        const message = await Message.findById(id);
+        if (!message) return res.status(404).json({ error: "Message not found" });
+
+        const myId = String(req.user._id);
+        const isParticipant = [String(message.senderId), String(message.receiverId)].includes(myId);
+        if (!isParticipant) return res.status(403).json({ error: "Not allowed to delete this message" });
+
+        if (deleteForEveryone) {
+            if (String(message.senderId) !== myId) {
+                return res.status(403).json({ error: "Only the sender can delete for everyone" });
+            }
+            message.deletedForEveryone = true;
+            message.text = undefined;
+            message.image = undefined;
+            message.video = undefined;
+            await message.save();
+
+            const event = { messageId: id, forEveryone: true };
+            const otherSocketId = getReceiverSocketId(message.receiverId);
+            if (otherSocketId) io.to(otherSocketId).emit("messageDeleted", event);
+            const mySocketId = getReceiverSocketId(message.senderId);
+            if (mySocketId) io.to(mySocketId).emit("messageDeleted", event);
+        } else {
+            if (!message.deletedFor.some((userId) => String(userId) === myId)) {
+                message.deletedFor.push(req.user._id);
+                await message.save();
+            }
+        }
+
+        res.status(200).json({ success: true, messageId: id, forEveryone: deleteForEveryone });
+    } catch (error) {
+        console.error("Error deleting message:", error.message);
+        res.status(500).json({ error: "Failed to delete message" });
     }
 }
 

@@ -26,6 +26,8 @@ function mapUserToConversation({ user, messages, authUser, onlineUsers, contactN
     time: formatMessageTime(message.createdAt),
     imageUrl: message.image,
     videoUrl: message.video,
+    isDeleted: Boolean(message.deletedForEveryone),
+    canDeleteForEveryone: String(message.senderId) === String(authUser?._id),
   }));
 
   return {
