@@ -1,14 +1,12 @@
 import { withTransform } from "../../lib/imagekit";
 import { MessageVideo } from "./MessageVideo";
 import { MoreHorizontalIcon } from "lucide-react";
-import { useState } from "react";
 
 // Compress + size images for the bubble (q-auto works for images; f-auto picks WebP/AVIF).
 const IMAGE_TRANSFORM = "q-auto,w-640,f-auto";
 
-export function MessageBubble({ message, onDelete }) {
+export function MessageBubble({ message, onDelete, isActionsOpen, onToggleActions, onCloseActions }) {
   const isOwnMessage = message.role === "me";
-  const [showActions, setShowActions] = useState(false);
   const hasImage = Boolean(message.imageUrl);
   const hasVideo = Boolean(message.videoUrl);
 
@@ -42,10 +40,10 @@ export function MessageBubble({ message, onDelete }) {
           {message.time}
         </p>
       </div>
-      <button type="button" aria-label="Message actions" onClick={() => setShowActions((open) => !open)} className={`absolute top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-1 text-muted shadow ${isOwnMessage ? "-left-8" : "-right-8"}`}><MoreHorizontalIcon className="size-4" /></button>
-      {showActions ? <div className={`absolute z-10 top-full mt-1 min-w-36 rounded-lg border border-border bg-surface p-1 text-xs shadow-lg ${isOwnMessage ? "right-0" : "left-0"}`}>
-        <button type="button" className="block w-full rounded px-2 py-1.5 text-left hover:bg-black/10" onClick={() => { onDelete(message.id, "me"); setShowActions(false); }}>Delete for me</button>
-        {message.canDeleteForEveryone && !message.isDeleted ? <button type="button" className="block w-full rounded px-2 py-1.5 text-left text-danger hover:bg-black/10" onClick={() => { onDelete(message.id, "everyone"); setShowActions(false); }}>Delete for everyone</button> : null}
+      <button type="button" aria-label="Message actions" onClick={(event) => { event.stopPropagation(); onToggleActions(); }} className={`absolute top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-1 text-muted shadow ${isOwnMessage ? "-left-8" : "-right-8"}`}><MoreHorizontalIcon className="size-4" /></button>
+      {isActionsOpen ? <div className={`absolute z-10 top-full mt-1 min-w-36 rounded-lg border border-border bg-surface p-1 text-xs shadow-lg ${isOwnMessage ? "right-0" : "left-0"}`}>
+        <button type="button" className="block w-full rounded px-2 py-1.5 text-left hover:bg-black/10" onClick={() => { onDelete(message.id, "me"); onCloseActions(); }}>Delete for me</button>
+        {message.canDeleteForEveryone && !message.isDeleted ? <button type="button" className="block w-full rounded px-2 py-1.5 text-left text-danger hover:bg-black/10" onClick={() => { onDelete(message.id, "everyone"); onCloseActions(); }}>Delete for everyone</button> : null}
       </div> : null}
       </div>
     </div>

@@ -3,10 +3,12 @@ import { MessageBubble } from "./MessageBubble";
 import { NoConversationPlaceholder } from "./NoConversationPlaceholder";
 import { useSelectedConversation } from "../../hooks/useSelectedConversation";
 import { useChatStore } from "../../store/useChatStore";
+import { useState } from "react";
 
 export function MessageList() {
   const { activeConversation, activeConversationId } = useSelectedConversation();
   const deleteMessage = useChatStore((state) => state.deleteMessage);
+  const [openMessageId, setOpenMessageId] = useState(null);
 
   const lastMessageId = activeConversation?.messages.at(-1)?.id;
   const messagesScrollRef = useScrollToBottom(activeConversationId, lastMessageId);
@@ -22,7 +24,14 @@ export function MessageList() {
             Today
           </p>
           {activeConversation.messages.map((message) => (
-            <MessageBubble key={message.id} message={message} onDelete={deleteMessage} />
+            <MessageBubble
+              key={message.id}
+              message={message}
+              onDelete={deleteMessage}
+              isActionsOpen={openMessageId === message.id}
+              onToggleActions={() => setOpenMessageId((id) => id === message.id ? null : message.id)}
+              onCloseActions={() => setOpenMessageId(null)}
+            />
           ))}
         </div>
       ) : (
