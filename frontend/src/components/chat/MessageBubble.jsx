@@ -41,7 +41,7 @@ export function MessageBubble({ message, onDelete, isActionsOpen, onToggleAction
         </p>
       </div>
       <button type="button" aria-label="Message actions" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onToggleActions(); }} className={`absolute z-30 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-muted shadow-lg ring-1 ring-border touch-manipulation ${isOwnMessage ? "-left-10" : "-right-10"}`}><MoreHorizontalIcon className="size-5" /></button>
-      {isActionsOpen ? <div className={`absolute z-40 top-full mt-1 min-w-40 rounded-lg border border-border bg-surface p-1 text-xs shadow-xl ${isOwnMessage ? "right-0" : "left-0"}`}>
+      {isActionsOpen ? <div className={`absolute z-40 top-1/2 min-w-40 -translate-y-1/2 rounded-lg border border-border bg-surface p-1 text-xs shadow-xl ${isOwnMessage ? "right-[calc(100%+0.5rem)]" : "left-[calc(100%+0.5rem)]"}`}>
         <button type="button" className="block w-full rounded px-2 py-1.5 text-left hover:bg-black/10" onClick={() => { onDelete(message.id, "me"); onCloseActions(); }}>Delete for me</button>
         {message.canDeleteForEveryone && !message.isDeleted ? <button type="button" className="block w-full rounded px-2 py-1.5 text-left text-danger hover:bg-black/10" onClick={() => { onDelete(message.id, "everyone"); onCloseActions(); }}>Delete for everyone</button> : null}
       </div> : null}
