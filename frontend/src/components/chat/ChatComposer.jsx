@@ -39,7 +39,8 @@ export function ChatComposer() {
     const handlePendingMediaKeyDown = (event) => {
       if (event.key !== "Enter" || event.shiftKey) return;
       const target = event.target;
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLButtonElement) return;
+      if (target instanceof HTMLTextAreaElement) return;
+      if (target instanceof HTMLInputElement && target.type !== "file") return;
       event.preventDefault();
       handleSend();
     };
