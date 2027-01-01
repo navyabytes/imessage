@@ -35,6 +35,9 @@ export function ChatComposer() {
     event.target.value = "";
     if (!file) return;
 
+    const shouldSend = window.confirm(`Send ${file.name}?`);
+    if (!shouldSend) return;
+
     const didSendMessage = await sendMediaMessage({
       conversationId: activeConversationId,
       file,
