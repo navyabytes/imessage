@@ -34,6 +34,19 @@ export function ChatComposer() {
     if (didSendMessage) playSoundIfEnabled();
   };
 
+  useEffect(() => {
+    if (!pendingMedia) return undefined;
+    const handlePendingMediaKeyDown = (event) => {
+      if (event.key !== "Enter" || event.shiftKey) return;
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLButtonElement) return;
+      event.preventDefault();
+      handleSend();
+    };
+    window.addEventListener("keydown", handlePendingMediaKeyDown);
+    return () => window.removeEventListener("keydown", handlePendingMediaKeyDown);
+  }, [pendingMedia, handleSend]);
+
   const handleComposerTextChange = (event) => {
     setComposerText(event.target.value);
     playSoundIfEnabled();
