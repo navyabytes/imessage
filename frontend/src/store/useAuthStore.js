@@ -15,9 +15,10 @@ export const useAuthStore = create((set, get) => ({
 
     try {
       const res = await axiosInstance.get("/auth/check");
-      set({ authUser: res.data });
+      const user = res.data.user;
+      set({ authUser: user });
 
-      get().connectSocket(res.data, getToken);
+      get().connectSocket(user, getToken);
     } catch (error) {
       console.error("Error in checkAuth:", error);
       set({ authUser: null });
