@@ -1,153 +1,165 @@
 # iMessage — Engineering Journal
 
-**Started:** 2 January 2027  
-**Objective:** Evolve an existing MERN messaging application through problem-driven engineering while developing independent technical competence.
+**Started:** 2 January 2027
 
-**Engineering principle:** Problem first. Technology second. Resume third.
+**Goal:** Improve my existing messaging app while learning actual engineering.
+
+**Rule:** Problem first. Technology second. Resume third.
 
 ---
 
-## Day 1 — Understanding the Existing System
+## Day 1 — Understanding My Application
 
-### 1. Current architecture
+### 1. Current Tech Stack
 
-| Technology | Responsibility |
+| Technology | Purpose |
 |---|---|
 | React | Frontend |
 | Node.js | Backend runtime |
 | Express | REST APIs |
-| Socket.IO | Real-time communication |
+| Socket.IO | Real-time messaging |
 | MongoDB Atlas | Database |
 | Clerk | Authentication |
-| ImageKit | Image and video storage |
+| ImageKit | Media storage |
 | Render | Cloud hosting |
 | Docker | Containerisation |
 
-### 2. Database inspection
+### 2. Database Inspection
 
-Opened MongoDB Atlas → Cluster0 → Data Explorer → imessage_db → messages.
+MongoDB Atlas → Cluster0 → Data Explorer → imessage_db → messages.
 
 **Observations:**
-
-- 41 message documents at the time of inspection.
-- Text messages stored in readable plaintext.
-- Media messages contain ImageKit URLs.
-- Sender and receiver identifiers and timestamps are stored alongside messages.
-- Exact schema requires further inspection.
+- 41 message documents.
+- Text messages stored in plaintext.
+- Images and videos use ImageKit URLs.
+- User IDs and timestamps are stored.
+- Exact schema yet to inspect.
 
 **Database configuration:**
+- Free tier, AWS.
+- Storage: 512 MB.
+- Used: 165.1 KB.
+- MongoDB version: 8.0.40.
+- Auto-scaling: OFF.
 
-- Free tier
-- AWS infrastructure
-- 512 MB storage capacity
-- 165.1 KB data size at inspection
-- MongoDB 8.0.40
-- Auto-scaling disabled
+**Problem:** I can read private messages as a database admin.
 
-**Problem identified:** An authorised database administrator can read private message content.
+**Solution:** End-to-end encryption.
 
-**Proposed improvement:** End-to-end encryption.
+### 3. Types of Encryption
 
-### 3. Types of encryption
+**In Transit**
+- Protects data travelling over the network.
+- HTTPS and WSS use TLS.
+- Server can still read messages.
 
-**Encryption in transit**
+**At Rest**
+- Protects data stored on disk.
+- MongoDB Atlas provides this.
+- Authorised users can still read documents.
 
-Protects data while travelling across a network.
+**End-to-End (E2EE)**
+- Sender encrypts the message.
+- Server stores and forwards ciphertext.
+- Receiver decrypts the message.
+- Server cannot read message content.
 
-- HTTPS = HTTP secured using TLS.
-- WSS = WebSocket secured using TLS.
-- Protects against network interception and tampering.
-- The server can still access the original message content.
+### 4. Why HTTPS if We Have E2EE?
 
-**Encryption at rest**
+- E2EE protects message content.
+- HTTPS protects the entire request.
+- Protects auth tokens, headers and user IDs.
+- HTTPS also verifies server identity.
+- Both are necessary.
 
-Protects stored data on underlying storage devices.
+### 5. Networking Basics
 
-- MongoDB Atlas provides storage-level encryption.
-- MongoDB transparently decrypts data for authorised queries.
-- Therefore, readable messages in Data Explorer do not imply the absence of encryption at rest.
+- HTTP: Request-response communication.
+- HTTPS: HTTP secured using TLS.
+- WebSocket: Persistent, two-way connection.
+- WSS: WebSocket secured using TLS.
+- TLS: Encrypts and protects network traffic.
+- Socket.IO: Real-time communication library.
+- Engine.IO: Handles underlying connections.
 
-**End-to-end encryption (E2EE)**
+### 6. WebSocket Experiment
 
-Protects message content from sender to recipient.
-
-- Sender encrypts the message locally.
-- Server receives and stores ciphertext.
-- Recipient decrypts the message locally.
-- Server does not possess the required decryption keys.
-
-### 4. Why HTTPS is necessary even with E2EE
-
-E2EE protects message content. HTTPS protects the broader network communication, including:
-
-- Authentication tokens
-- Request headers
-- Sender and receiver identifiers within requests
-- API payloads
-
-HTTPS also authenticates the server and protects transport integrity.
-
-Both encryption layers are complementary.
-
-### 5. WebSocket verification
-
-**Experiment performed:**
-
-1. Opened the deployed application.
-2. Opened Chrome Developer Tools.
-3. Selected Network → Socket.
-4. Refreshed the application.
-5. Observed the Socket.IO connection.
-
-**Results:**
+Chrome DevTools → Network → Socket → Refresh.
 
 | Observation | Meaning |
 |---|---|
-| socket.io/?EIO=4 | Engine.IO protocol version 4 |
-| HTTP status 101 | Successful protocol upgrade |
-| Type: websocket | WebSocket transport confirmed |
-| Time: Pending | Persistent connection remains open |
+| socket.io | Socket.IO connection |
+| EIO=4 | Engine.IO version 4 |
+| Status 101 | HTTP upgraded to WebSocket |
+| Type: websocket | WebSocket is active |
+| Pending | Connection is still open |
+| Request URL: wss:// | Secure WebSocket |
+| Connection: upgrade | Protocol upgrade |
 
-**Learning:** Unlike ordinary HTTP request-response communication, WebSockets establish a persistent, bidirectional connection between client and server.
+**Result:** WebSocket and WSS verified.
 
-**Pending verification:** Inspect the Request URL for wss:// and examine exchanged message frames.
+### 7. Heartbeat Mechanism
 
-### 6. Current security status
+DevTools → Network → Socket → Messages.
+
+Observed repeated packets `2` and `3`.
+
+- `2`: Server sends ping.
+- `3`: Client replies with pong.
+- Heartbeat checks if the connection is alive.
+- No reply within timeout → disconnect.
+- Engine.IO handles this automatically.
+- These are Engine.IO packets, not native WebSocket control frames.
+
+### 8. Current Security Status
 
 - [x] Clerk authentication
-- [x] HTTPS public endpoint
-- [x] WebSocket transport
-- [x] Database storage-level encryption provided by Atlas
-- [ ] Verify WSS connection
+- [x] HTTPS
+- [x] TLS
+- [x] WebSockets
+- [x] WSS
+- [x] Encryption at rest
+- [x] Heartbeat mechanism
 - [ ] End-to-end encryption
 - [ ] Secure key exchange
 - [ ] Key management
-- [ ] Client-side media encryption
+- [ ] Media encryption
 
-### 7. Questions to investigate next
+### 9. Questions to Explore
 
-- What are symmetric and asymmetric encryption?
-- How do two users establish a shared secret without exposing it to the server?
-- Where should private keys be stored?
-- How can public keys be authenticated?
-- How does encryption work when the recipient is offline?
-- How can encrypted messages remain accessible after refreshing the browser?
-- How should existing plaintext messages be handled?
+- What is symmetric encryption?
+- What is asymmetric encryption?
+- How do users exchange keys securely?
+- Where are private keys stored?
+- How do we verify public keys?
+- What if the receiver is offline?
+- What happens after a page refresh?
+- What happens if a device is lost?
+- What about existing plaintext messages?
 
-### 8. Next practical experiment
+### 10. Next Tasks
 
-Build a standalone encryption-decryption demonstration using dummy messages before modifying the existing application.
+- [ ] Inspect actual message payload.
+- [ ] Learn plaintext and ciphertext.
+- [ ] Learn AES.
+- [ ] Learn RSA.
+- [ ] Learn Diffie-Hellman.
+- [ ] Learn hashing vs encryption.
+- [ ] Understand authenticated encryption.
+- [ ] Build a local encryption experiment.
+- [ ] Study established messaging protocols.
+- [ ] Integrate secure E2EE into iMessage.
+- [ ] Encrypt media files.
 
-Study AES, public/private keys, Diffie-Hellman and authenticated encryption. Evaluate established messaging protocols before implementing production E2EE.
+### 11. Development Rules
 
-### 9. Development rules
+- Understand before implementing.
+- Write code independently.
+- Use AI for learning and debugging.
+- Don't invent cryptographic protocols.
+- Add technology only when needed.
+- Test everything.
+- Document actual results.
+- No unnecessary overengineering.
 
-- Understand the problem before introducing a technology.
-- Write implementations independently.
-- Use AI for teaching, hints, debugging and code review.
-- Do not invent production cryptographic protocols.
-- Test and document every architectural change.
-- Do not introduce infrastructure without a genuine requirement.
-- Record actual observations rather than fabricated performance metrics.
-
-**Day 1 takeaway:** A working application is not necessarily a secure application. Inspecting an existing system reveals engineering problems that are not obvious from its user interface.
+**Day 1 takeaway:** A working application is not necessarily a secure application. Inspect first, identify problems, then improve.
