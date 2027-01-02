@@ -163,3 +163,58 @@ Observed repeated packets `2` and `3`.
 - No unnecessary overengineering.
 
 **Day 1 takeaway:** A working application is not necessarily a secure application. Inspect first, identify problems, then improve.
+
+### 12. Message API Inspection
+
+- Endpoint: `/api/messages/send/:id`
+- POST: Creates a new message.
+- Status 201: Message created successfully.
+- HTTPS uses port 443.
+- JSON: Format used to exchange data.
+- Express handles backend requests.
+- Render hosts the application.
+- Cloudflare acts as a proxy.
+- Brotli compresses the response.
+- Clerk cookies contain session credentials.
+- REST API handles message submission.
+- Socket.IO delivery flow yet to verify.
+
+**Security learning:**
+- DevTools shows my own session credentials.
+- HTTPS protects credentials during transmission.
+- Never share cookies, JWTs or refresh tokens.
+- Signing out terminates the current Clerk session.
+- No redeployment needed for session revocation.
+
+### 13. Payload Inspection
+
+DevTools → Network → Fetch/XHR → POST request → Payload.
+
+**Observed payload:**
+
+```json
+{
+    "text": "encryption_test_789"
+}
+```
+
+- Frontend sends plaintext to the backend.
+- HTTPS protects the request in transit.
+- Backend can read the message.
+- MongoDB stores readable messages.
+
+**Current flow:**
+
+React → POST API → Express → MongoDB.
+
+**After E2EE:**
+
+React → Encrypt → POST API → Express → MongoDB.
+
+- Encryption happens before the API call.
+- Backend receives and stores ciphertext.
+- Receiver decrypts locally.
+- Server must not have decryption keys.
+
+**Next:** Inspect API response, then learn cryptography.
+
