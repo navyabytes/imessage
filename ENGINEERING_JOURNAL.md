@@ -218,3 +218,20 @@ React → Encrypt → POST API → Express → MongoDB.
 
 **Next:** Inspect API response, then learn cryptography.
 
+### 14. API Response Inspection
+
+- Request sends only the message text.
+- Response returns the complete message object.
+- senderId: Sender's ID.
+- receiverId: Receiver's ID.
+- _id: Unique message ID.
+- deletedFor: Delete for me.
+- deletedForEveryone: Delete for everyone.
+- createdAt: Creation time.
+- updatedAt: Last modification time.
+- __v: Mongoose version key.
+- Backend returns plaintext message content.
+- After E2EE, backend should return ciphertext.
+- Metadata can remain readable for routing and message management.
+
+
